@@ -34,11 +34,16 @@ func main() {
 	mostFrequent := initializeList(0)
 	leastFrequent := initializeList(math.MaxInt)
 
-	fmt.Println(solve(num, mostFrequent, compareTheLargest))
-	fmt.Println(solve(num, leastFrequent, compareTheSmallest))
+	fmt.Println(solve(num, mostFrequent, func(a, b int) bool {
+		return a >= b
+	}))
+
+	fmt.Println(solve(num, leastFrequent, func(a, b int) bool {
+		return a <= b
+	}))
 }
 
-func solve(input []int, elemList [3]elememt, compare func(*[3]elememt, *elememt)) int {
+func solve(input []int, elemList [3]elememt, fn func(int, int) bool) int {
 	slices.Sort(input)
 
 	for i := 0; i < len(input); i++ {
@@ -53,36 +58,18 @@ func solve(input []int, elemList [3]elememt, compare func(*[3]elememt, *elememt)
 		}
 		num.freq = i - ind + 1
 
-		compare(&elemList, &num)
+		if fn(num.freq, elemList[0].freq) {
+			elemList[2] = elemList[1]
+			elemList[1] = elemList[0]
+			elemList[0] = num
+		} else if fn(num.freq, elemList[1].freq) {
+			elemList[2] = elemList[1]
+			elemList[1] = num
+		} else if fn(num.freq, elemList[2].freq) {
+			elemList[2] = num
+		}
+
 	}
 
 	return elemList[0].number * elemList[1].number * elemList[2].number
-}
-
-// where elemList[0] > elemList[1] > elemList[2]
-func compareTheLargest(elemList *[3]elememt, num *elememt) {
-	if num.freq >= elemList[0].freq {
-		elemList[2] = elemList[1]
-		elemList[1] = elemList[0]
-		elemList[0] = *num
-	} else if num.freq >= elemList[1].freq {
-		elemList[2] = elemList[1]
-		elemList[1] = *num
-	} else if num.freq >= elemList[2].freq {
-		elemList[2] = *num
-	}
-}
-
-// where elemList[0] < elemList[1] < elemList[2]
-func compareTheSmallest(elemList *[3]elememt, num *elememt) {
-	if num.freq <= elemList[0].freq {
-		elemList[2] = elemList[1]
-		elemList[1] = elemList[0]
-		elemList[0] = *num
-	} else if num.freq <= elemList[1].freq {
-		elemList[2] = elemList[1]
-		elemList[1] = *num
-	} else if num.freq <= elemList[2].freq {
-		elemList[2] = *num
-	}
 }
