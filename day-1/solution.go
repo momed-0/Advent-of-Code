@@ -3,6 +3,7 @@ package main
 import (
 	"advent-of-code/utils"
 	"fmt"
+	"math"
 	"slices"
 )
 
@@ -11,27 +12,34 @@ type elememt struct {
 	number int
 }
 
-func main() {
-	num := utils.ParseInputArray("input.txt")
-
-	fmt.Print(solve(num))
+func initializeList(startPoint int) [3]elememt {
+	return [3]elememt{
+		{
+			freq:   startPoint,
+			number: -1,
+		},
+		{
+			freq:   startPoint,
+			number: -1,
+		},
+		{
+			freq:   startPoint,
+			number: -1,
+		},
+	}
 }
 
-func solve(input []int) int {
-	slices.Sort(input)
+func main() {
+	num := utils.ParseInputArray("input.txt")
+	mostFrequent := initializeList(0)
+	leastFrequent := initializeList(math.MaxInt)
 
-	num1 := elememt{
-		freq:   0,
-		number: -1,
-	}
-	num2 := elememt{
-		freq:   0,
-		number: -1,
-	}
-	num3 := elememt{
-		freq:   0,
-		number: -1,
-	}
+	fmt.Println(solve(num, mostFrequent, compareTheLargest))
+	fmt.Println(solve(num, leastFrequent, compareTheSmallest))
+}
+
+func solve(input []int, elemList [3]elememt, compare func(*[3]elememt, *elememt)) int {
+	slices.Sort(input)
 
 	for i := 0; i < len(input); i++ {
 		num := elememt{
@@ -45,34 +53,36 @@ func solve(input []int) int {
 		}
 		num.freq = i - ind + 1
 
-		compare(&num1, &num2, &num3, &num)
+		compare(&elemList, &num)
 	}
 
-	return num1.number * num2.number * num3.number
+	return elemList[0].number * elemList[1].number * elemList[2].number
 }
 
-func compare(num1 *elememt, num2 *elememt, num3 *elememt, num *elememt) {
-	if num.freq >= num1.freq {
-		swap(num3, num2)
-		swap(num2, num1)
-		swap(num1, num)
-	} else if num.freq >= num2.freq {
-		swap(num3, num2)
-		swap(num2, num)
-	} else if num.freq >= num3.freq {
-		swap(num3, num)
+// where elemList[0] > elemList[1] > elemList[2]
+func compareTheLargest(elemList *[3]elememt, num *elememt) {
+	if num.freq >= elemList[0].freq {
+		elemList[2] = elemList[1]
+		elemList[1] = elemList[0]
+		elemList[0] = *num
+	} else if num.freq >= elemList[1].freq {
+		elemList[2] = elemList[1]
+		elemList[1] = *num
+	} else if num.freq >= elemList[2].freq {
+		elemList[2] = *num
 	}
 }
 
-// replace a with b
-func swap(a *elememt, b *elememt) {
-	tmp := elememt{
-		freq:   b.freq,
-		number: b.number,
+// where elemList[0] < elemList[1] < elemList[2]
+func compareTheSmallest(elemList *[3]elememt, num *elememt) {
+	if num.freq <= elemList[0].freq {
+		elemList[2] = elemList[1]
+		elemList[1] = elemList[0]
+		elemList[0] = *num
+	} else if num.freq <= elemList[1].freq {
+		elemList[2] = elemList[1]
+		elemList[1] = *num
+	} else if num.freq <= elemList[2].freq {
+		elemList[2] = *num
 	}
-	b.freq = a.freq
-	b.number = a.number
-
-	a.freq = tmp.freq
-	a.number = tmp.number
 }
